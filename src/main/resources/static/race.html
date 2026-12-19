@@ -1309,19 +1309,6 @@
     return out;
   }
 
-  /** The saved overrides, as the working map the scorer reads. */
-  function flagsFromTimes(map) {
-    const out = new Map();
-    for (const [id, t] of Object.entries(map || {})) {
-      const f = t && t.flags;
-      if (!f) continue;
-      const added = f.added || [], removed = f.removed || [];
-      if (added.length || removed.length)
-        out.set(String(id), { added: [...added], removed: [...removed] });
-    }
-    return out;
-  }
-
   // --- flags popover ---------------------------------------------------------
 
   function openFlagPopover(anchor, boatId) {

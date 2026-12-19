@@ -600,6 +600,28 @@
     isEmptyTimes({ flags: { added: [], removed: [] } }));
 
 
+  // --- the flags the RO set by hand are read back from the store -------------------
+  // Overrides are stored on each boat's times record. Every page that scores a saved
+  // race must read them back: the printed sheets once built their scorer with no
+  // overrides, so a boat retired by hand printed as a finisher — in first place, once —
+  // and every boat below it a place too low.
+  {
+    const stored = {
+      slow: { ...came('18:00:00', '19:30:00'), flags: { added: ['RET'], removed: [] } },
+      mid:  { ...came('18:07:00', '19:31:00'), flags: { added: [], removed: [] } },
+      fast: { ...came('18:15:00', '19:32:00') }
+    };
+    const ov = flagsFromTimes(stored);
+    check('saved overrides: only boats that carry one', ['slow'], [...ov.keys()]);
+    check('saved overrides: as the scorer takes them', { added: ['RET'], removed: [] },
+      ov.get('slow'));
+    check('saved overrides: none in an empty race', 0, flagsFromTimes(null).size);
+    const places = build(stored, { flagOverrides: ov }).places('pursuit');
+    check('a boat retired by hand is not placed', [undefined, 1, 2],
+      [places.get('slow'), places.get('mid'), places.get('fast')]);
+  }
+
+
   // --- handicap calcs: one race's starts to the next's ----------------------------
   // Every boat's move from race N's start to race N+1's, split into its own result, the
   // fleet shift (the scratch boat's move, which every boat takes), the change in

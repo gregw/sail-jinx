@@ -154,6 +154,27 @@ function isEmptyTimes(t) {
   return !(f && ((f.added || []).length || (f.removed || []).length));
 }
 
+/**
+ * The flags the RO set by hand, read back from a saved times map, as the Map of
+ * boatId -> {added, removed} that createScorer takes as flagOverrides.
+ *
+ * <p>Every page that scores a saved race must pass this, not an empty Map. The flags the
+ * times imply are worked out again; the hand-set ones exist nowhere else. Without them a
+ * boat retired by hand scores as a finisher, and the printed sheets — which are what get
+ * transcribed — once placed such a boat first and every boat below it a place too low.
+ */
+function flagsFromTimes(map) {
+  const out = new Map();
+  for (const [id, t] of Object.entries(map || {})) {
+    const f = t && t.flags;
+    if (!f) continue;
+    const added = f.added || [], removed = f.removed || [];
+    if (added.length || removed.length)
+      out.set(String(id), { added: [...added], removed: [...removed] });
+  }
+  return out;
+}
+
 /** Keep one reason, and drop OCS where it contradicts the one that is kept. */
 function normaliseFlags(set) {
   const reasons = STATUS_ORDER.filter(f => set.has(f));

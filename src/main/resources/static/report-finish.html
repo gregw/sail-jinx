@@ -215,7 +215,7 @@
       startSheet: b.startSheet,
       times: (b.times && b.times.times) || {},
       dutyBoatId: b.times && b.times.dutyBoatId,
-      flagOverrides: new Map(),
+      flagOverrides: flagsFromTimes((b.times && b.times.times) || {}),
       tcfOverrides: new Map()
     });
     const places = scorer.places('pursuit');
